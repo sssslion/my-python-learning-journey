@@ -86,6 +86,15 @@ else:
             return "记事本是空的"
 
 
+    def search_pdf(question):
+        """在用户上传的文档里找最相关的几块"""
+        chunks = st.session_state.get("pdf_chunks")
+        if not chunks:
+            return "用户还没有上传文档。"
+        picked = pick_relevant(chunks, question, k=3)
+        return "\n\n".join(picked)
+
+
     # ============ 给模型看的说明书 ============
 
     TOOLS = [
@@ -133,6 +142,23 @@ else:
                 "parameters": {"type": "object", "properties": {}},
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "search_pdf",
+                "description": "搜索用户上传的文档，返回最相关的段落。只有当用户问及上传文件的内容时才使用",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "question": {
+                            "type": "string",
+                            "description": "要拿去检索文档的问题",
+                        }
+                    },
+                    "required": ["question"],
+                },
+            },
+        },
     ]
 
 
@@ -148,6 +174,8 @@ else:
             return save_note(args["content"])
         if name == "read_note":
             return read_note()
+        if name == "search_pdf":
+            return search_pdf(args["question"])
         return f"没有这个工具: {name}"
 
 
@@ -203,13 +231,6 @@ else:
 
         with st.chat_message("assistant"):
             msgs = list(st.session_state.messages)
-
-            if st.session_state.get("pdf_chunks"):
-                picked = pick_relevant(st.session_state.pdf_chunks, prompt, k=3)
-                msgs.append({
-                    "role": "system",
-                    "content": "以下是文档中与问题最相关的片段，请根据它们回答: \n\n" + "\n\n".join(picked)
-                })
 
             answer = ""
             for step in range(5):
