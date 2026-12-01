@@ -116,7 +116,7 @@ else:
             "type": "function",
             "function": {
                 "name": "get_time",
-                "description": "获取当前的日期和时间",
+                "description": "获取电脑当前的日期和时间。只在用户直接问「现在几点」「今天几号」时使用。用户说的是记事本里记过的日程（例如「我记的明天三点开会是哪天」）时，不要调用本工具",
                 "parameters": {"type": "object", "properties": {}},
             },
         },
@@ -179,7 +179,7 @@ else:
         return f"没有这个工具: {name}"
 
 
-    system_prompt = "你是一个全能助理，可以聊天，也可以调用工具帮用户算数、查时间、记事情。回答用中文，简洁一点。"
+    system_prompt = "你是一个全能助理，可以聊天，也可以调用工具帮用户算数、查时间、记事情。回答用中文，简洁一点。没有合适的工具就直接说做不了，不要勉强调用工具。"
 
 
     if "messages" not in st.session_state:
